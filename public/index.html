@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snip • Fast & Trustworthy URL Shortener</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f8fafc;
+      min-height: 100vh;
+      padding: 20px;
+      color: #0f172a;
+    }
+
+    .header {
+      max-width: 700px;
+      margin: 0 auto 40px;
+      text-align: center;
+      padding-top: 60px;
+    }
+
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 32px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 12px;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+    }
+
+    .tagline {
+      font-size: 18px;
+      color: #64748b;
+      font-weight: 400;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      padding: 40px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      border: 1px solid #e2e8f0;
+    }
+
+    .input-section {
+      margin-bottom: 24px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 18px;
+    }
+
+    input {
+      width: 100%;
+      padding: 16px 16px 16px 48px;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      font-size: 16px;
+      font-family: inherit;
+      transition: all 0.2s;
+      background: #f8fafc;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      background: white;
+    }
+
+    input::placeholder {
+      color: #94a3b8;
+    }
+
+    .custom-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #64748b;
+      user-select: none;
+    }
+
+    .custom-toggle input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .custom-input {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .custom-input.show {
+      display: block;
+      animation: slideDown 0.2s ease;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .result {
+      margin-top: 32px;
+      padding: 24px;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 2px solid #bae6fd;
+      border-radius: 12px;
+      display: none;
+    }
+
+    .result.show {
+      display: block;
+      animation: fadeInUp 0.3s ease;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      color: #0369a1;
+      font-weight: 600;
+    }
+
+    .success-icon {
+      width: 24px;
+      height: 24px;
+      background: #0ea5e9;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 14px;
+    }
+
+    .url-display {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: white;
+      padding: 16px;
+      border-radius: 10px;
+      border: 1px solid #bae6fd;
+    }
+
+    .url-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .url-link {
+      color: #0369a1;
+      font-size: 18px;
+      font-weight: 600;
+      text-decoration: none;
+      word-break: break-all;
+      display: block;
+      line-height: 1.4;
+    }
+
+    .url-link:hover {
+      text-decoration: underline;
+    }
+
+    .url-original {
+      font-size: 13px;
+      color: #64748b;
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: none;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: #e2e8f0;
+      transform: scale(1.05);
+    }
+
+    .icon-btn.copied {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+
+    .stats {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid #bae6fd;
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: #0369a1;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .error {
+      margin-top: 16px;
+      padding: 16px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      color: #dc2626;
+      font-size: 14px;
+      display: none;
+      animation: shake 0.3s;
+    }
+
+    .error.show {
+      display: block;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .features {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .feature {
+      text-align: center;
+      padding: 20px;
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 12px;
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .feature-title {
+      font-weight: 600;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .feature-desc {
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .footer {
+      max-width: 700px;
+      margin: 40px auto 0;
+      text-align: center;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 24px;
+      }
+
+      .header {
+        padding-top: 40px;
+      }
+
+      .logo {
+        font-size: 28px;
+      }
+
+      .tagline {
+        font-size: 16px;
+      }
+
+      .url-display {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .action-buttons {
+        width: 100%;
+      }
+
+      .icon-btn {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">✂️</div>
+      Snip
+    </div>
+    <div class="tagline">Shorten links you can trust</div>
+  </div>
+
+  <div class="container">
+    <form id="shortenForm">
+      <div class="input-section">
+        <div class="input-wrapper">
+          <span class="input-icon">🔗</span>
+          <input 
+            type="url" 
+            id="urlInput" 
+            placeholder="Paste your long URL here" 
+            required
+            autocomplete="url"
+          >
+        </div>
+
+        <label class="custom-toggle">
+          <input type="checkbox" id="customToggle">
+          <span>Customize your link</span>
+        </label>
+
+        <div class="custom-input" id="customInput">
+          <div class="input-wrapper">
+            <span class="input-icon">✏️</span>
+            <input 
+              type="text" 
+              id="customCode" 
+              placeholder="your-custom-name"
+              pattern="[a-zA-Z0-9-_]+"
+              title="Only letters, numbers, hyphens, and underscores"
+            >
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn">✂️ Shorten URL</button>
+    </form>
+
+    <div class="error" id="error"></div>
+
+    <div class="result" id="result">
+      <div class="result-header">
+        <div class="success-icon">✓</div>
+        Your link is ready!
+      </div>
+      
+      <div class="url-display">
+        <div class="url-text">
+          <a href="" target="_blank" id="shortUrl" class="url-link"></a>
+          <div class="url-original" id="originalUrl"></div>
+        </div>
+        <div class="action-buttons">
+          <button type="button" class="icon-btn" id="copyBtn" title="Copy to clipboard">📋</button>
+          <button type="button" class="icon-btn" id="shareBtn" title="Share">📤</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-item">
+          <span>🕒</span>
+          <span id="timestamp"></span>
+        </div>
+        <div class="stat-item">
+          <span>👁️</span>
+          <span>0 clicks</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Lightning Fast</div>
+        <div class="feature-desc">Instant shortening & redirects</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔒</div>
+        <div class="feature-title">Secure</div>
+        <div class="feature-desc">Your data is safe with us</div>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Track Clicks</div>
+        <div class="feature-desc">See how many visits you get</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Made with care • No tracking • No ads
+  </div>
+
+  <script>
+    const form = document.getElementById('shortenForm');
+    const urlInput = document.getElementById('urlInput');
+    const customToggle = document.getElementById('customToggle');
+    const customInput = document.getElementById('customInput');
+    const customCode = document.getElementById('customCode');
+    const submitBtn = document.getElementById('submitBtn');
+    const result = document.getElementById('result');
+    const shortUrlLink = document.getElementById('shortUrl');
+    const originalUrl = document.getElementById('originalUrl');
+    const copyBtn = document.getElementById('copyBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const errorDiv = document.getElementById('error');
+    const timestamp = document.getElementById('timestamp');
+
+    customToggle.addEventListener('change', (e) => {
+      if (e.target.checked) {
+        customInput.classList.add('show');
+        customCode.focus();
+      } else {
+        customInput.classList.remove('show');
+        customCode.value = '';
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const url = urlInput.value.trim();
+      const custom = customCode.value.trim();
+
+      if (!url) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '✂️ Shortening...';
+      errorDiv.classList.remove('show');
+      result.classList.remove('show');
+
+      try {
+        const response = await fetch('/api/shorten', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ 
+            url: url,
+            customCode: custom || undefined 
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Failed to shorten URL');
+        }
+
+        shortUrlLink.href = data.shortUrl;
+        shortUrlLink.textContent = data.shortUrl;
+        originalUrl.textContent = url.length > 50 ? url.substring(0, 50) + '...' : url;
+        
+        const now = new Date();
+        timestamp.textContent = now.toLocaleTimeString('en-US', { 
+          hour: 'numeric', 
+          minute: '2-digit',
+          hour12: true 
+        });
+
+        result.classList.add('show');
+        
+      } catch (error) {
+        errorDiv.textContent = '❌ ' + error.message;
+        errorDiv.classList.add('show');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '✂️ Shorten URL';
+      }
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      const url = shortUrlLink.textContent;
+      
+      try {
+        await navigator.clipboard.writeText(url);
+        copyBtn.textContent = '✓';
+        copyBtn.classList.add('copied');
+        
+        setTimeout(() => {
+          copyBtn.textContent = '📋';
+          copyBtn.classList.remove('copied');
+        }, 2000);
+      } catch (error) {
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea');
+        textArea.value = url;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        
+        copyBtn.textContent = '✓';
+        copyBtn.classList.add('copied');
+        setTimeout(() => {
+          copyBtn.textContent = '📋';
+          copyBtn.classList.remove('copied');
+        }, 2000);
+      }
+    });
+
+    shareBtn.addEventListener('click', async () => {
+      const url = shortUrlLink.textContent;
+      
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'Shortened URL',
+            text: 'Check out this link:',
+            url: url
+          });
+        } catch (error) {
+          if (error.name !== 'AbortError') {
+            console.log('Share failed:', error);
+          }
+        }
+      } else {
+        // Fallback: copy to clipboard
+        copyBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>
